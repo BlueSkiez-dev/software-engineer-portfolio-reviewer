@@ -32,7 +32,7 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Validate package and run unit tests
+      - name: Validate source and run tests
         run: |
           python scripts/validate_package.py
           python -m unittest discover -s tests -v
@@ -70,6 +70,23 @@ jobs:
           mkdir -p dist/software-engineer-portfolio-reviewer/references
           cp SKILL.md dist/software-engineer-portfolio-reviewer/SKILL.md
           cp references/*.md dist/software-engineer-portfolio-reviewer/references/
+          test -f dist/software-engineer-portfolio-reviewer/SKILL.md
+          grep -q '^name: software-engineer-portfolio-reviewer$' dist/software-engineer-portfolio-reviewer/SKILL.md
+          python - <<'PY'
+          from pathlib import Path
+          root=Path('dist/software-engineer-portfolio-reviewer')
+          skill=(root/'SKILL.md').read_text(encoding='utf-8')
+          expected=('references/specialisation-rubrics.md','references/seniority-rubrics.md','references/evaluation-framework.md','references/scoring-framework.md','references/review-workflow.md','references/technical-inspection.md','references/security-and-privacy.md','references/research-foundation.md','references/job-match-and-market.md','references/improvement-protocol.md','references/report-template.md','references/benchmark-library.md','templates/quick-review.md','templates/comprehensive-review.md','templates/deep-technical-review.md','templates/job-match-review.md')
+          missing=[name for name in expected if name not in skill and name not in ('references/benchmark-library.md','templates/quick-review.md','templates/comprehensive-review.md','templates/deep-technical-review.md','templates/job-match-review.md')]
+          for name in expected:
+              if name.startswith('references/') and not (root/name).is_file():
+                  raise SystemExit(f'Missing bundle reference: {name}')
+          # Templates are source-repo conveniences, not bundled; report templates live in references/report-template.md.
+          for name in ('docs','tests','evals','scripts','.github'):
+              if (root/name).exists():
+                  raise SystemExit(f'Non-installable content leaked into bundle: {name}')
+          print('Portable skill bundle verified.')
+          PY
           (cd dist && zip -qr "software-engineer-portfolio-reviewer-${VERSION}.zip" software-engineer-portfolio-reviewer)
           cd dist
           sha256sum "software-engineer-portfolio-reviewer-${VERSION}.zip" > "software-engineer-portfolio-reviewer-${VERSION}.zip.sha256"

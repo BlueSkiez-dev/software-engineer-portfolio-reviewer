@@ -120,4 +120,4 @@ Use `references/report-template.md` and the selected file in `templates/`. Defau
 
 ## Platform portability
 
-Use only capabilities actually available in the host: browser, repository connector, local files, terminal, sandbox and export. Never imply private-repository access, code execution or file export when unavailable. Keep methodology platform-independent; use `agents/openai.yaml` for Codex metadata and follow host-specific installation paths in `docs/INSTALLATION.md`.
+Use only capabilities actually available in the host: browser, repository connector, local files, terminal, sandbox and export. Never imply private-repository access, code execution or file export when unavailable. The portable skill bundle intentionally contains only `SKILL.md` and `references/`; platform installation directions are maintained in the source repository's README and `docs/INSTALLATION.md`. Use `agents/openai.yaml` for optional Codex metadata.
