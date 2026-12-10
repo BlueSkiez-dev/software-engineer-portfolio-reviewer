@@ -1,0 +1,102 @@
+name: Package and publish skill release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: Semantic version tag, for example v1.0.0
+        required: true
+        type: string
+        default: v1.0.0
+      release_notes:
+        description: Markdown release notes file
+        required: true
+        type: string
+        default: docs/RELEASE-NOTES-v1.0.0.md
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  validate-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate package and run unit tests
+        run: |
+          python scripts/validate_package.py
+          python -m unittest discover -s tests -v
+          python scripts/score_report.py tests/fixtures/sample_assessment.json > /tmp/sample-score.json
+          python - <<'PY'
+          import json
+          d=json.load(open('/tmp/sample-score.json', encoding='utf-8'))
+          assert d['score_status'] == 'withheld_due_to_insufficient_evidence'
+          assert d['overall_score'] is None
+          print('Sample score correctly withheld for low coverage.')
+          PY
+
+      - name: Resolve release tag and notes
+        id: release
+        env:
+          INPUT_TAG: ${{ inputs.tag_name }}
+          INPUT_NOTES: ${{ inputs.release_notes }}
+          REF_NAME: ${{ github.ref_name }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then TAG="$INPUT_TAG"; NOTES="$INPUT_NOTES"; else TAG="$REF_NAME"; NOTES="docs/RELEASE-NOTES-${REF_NAME#v}.md"; fi
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "notes=$NOTES" >> "$GITHUB_OUTPUT"
+          if [[ -f "$NOTES" ]]; then echo "notes_exists=true" >> "$GITHUB_OUTPUT"; else echo "notes_exists=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Build clean install ZIP and checksum
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          set -euo pipefail
+          VERSION="${RELEASE_TAG#v}"
+          rm -rf dist
+          mkdir -p dist/software-engineer-portfolio-reviewer/references
+          cp SKILL.md dist/software-engineer-portfolio-reviewer/SKILL.md
+          cp references/*.md dist/software-engineer-portfolio-reviewer/references/
+          (cd dist && zip -qr "software-engineer-portfolio-reviewer-${VERSION}.zip" software-engineer-portfolio-reviewer)
+          cd dist
+          sha256sum "software-engineer-portfolio-reviewer-${VERSION}.zip" > "software-engineer-portfolio-reviewer-${VERSION}.zip.sha256"
+          unzip -l "software-engineer-portfolio-reviewer-${VERSION}.zip"
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: software-engineer-portfolio-reviewer-${{ steps.release.outputs.tag }}
+          path: |
+            dist/*.zip
+            dist/*.sha256
+          if-no-files-found: error
+
+      - name: Create or update GitHub Release
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+          NOTES_FILE: ${{ steps.release.outputs.notes }}
+          NOTES_EXISTS: ${{ steps.release.outputs.notes_exists }}
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "Release $RELEASE_TAG already exists; assets will be replaced."
+          else
+            if [[ "$NOTES_EXISTS" == "true" ]]; then gh release create "$RELEASE_TAG" --target "$GITHUB_SHA" --title "Software Engineer Portfolio Reviewer $RELEASE_TAG" --notes-file "$NOTES_FILE"; else gh release create "$RELEASE_TAG" --target "$GITHUB_SHA" --title "Software Engineer Portfolio Reviewer $RELEASE_TAG" --generate-notes; fi
+          fi
+          VERSION="${RELEASE_TAG#v}"
+          gh release upload "$RELEASE_TAG" "dist/software-engineer-portfolio-reviewer-${VERSION}.zip" "dist/software-engineer-portfolio-reviewer-${VERSION}.zip.sha256" --clobber
