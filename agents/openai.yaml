@@ -1,0 +1,4 @@
+interface:
+  display_name: "Software Engineer Portfolio Reviewer"
+  short_description: "Evidence-led portfolio and engineering assessment"
+  default_prompt: "Review my software engineering portfolio using the evidence I provide. Start immediately and explain any access limitations."
