@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: Semantic version tag, for example v1.0.0
+        description: Semantic version tag, for example v1.1.0
         required: true
         type: string
         default: v1.1.0
@@ -67,21 +67,23 @@ jobs:
           set -euo pipefail
           VERSION="${RELEASE_TAG#v}"
           rm -rf dist
-          mkdir -p dist/software-engineer-portfolio-reviewer/references
+          mkdir -p dist/software-engineer-portfolio-reviewer/references dist/software-engineer-portfolio-reviewer/templates
           cp SKILL.md dist/software-engineer-portfolio-reviewer/SKILL.md
           cp references/*.md dist/software-engineer-portfolio-reviewer/references/
+          cp templates/quick-review.md templates/comprehensive-review.md templates/deep-technical-review.md templates/job-match-review.md dist/software-engineer-portfolio-reviewer/templates/
           test -f dist/software-engineer-portfolio-reviewer/SKILL.md
           grep -q '^name: software-engineer-portfolio-reviewer$' dist/software-engineer-portfolio-reviewer/SKILL.md
           python - <<'PY'
           from pathlib import Path
           root=Path('dist/software-engineer-portfolio-reviewer')
-          skill=(root/'SKILL.md').read_text(encoding='utf-8')
-          expected=('references/specialisation-rubrics.md','references/seniority-rubrics.md','references/evaluation-framework.md','references/scoring-framework.md','references/review-workflow.md','references/technical-inspection.md','references/security-and-privacy.md','references/research-foundation.md','references/job-match-and-market.md','references/improvement-protocol.md','references/report-template.md','references/benchmark-library.md','templates/quick-review.md','templates/comprehensive-review.md','templates/deep-technical-review.md','templates/job-match-review.md')
-          missing=[name for name in expected if name not in skill and name not in ('references/benchmark-library.md','templates/quick-review.md','templates/comprehensive-review.md','templates/deep-technical-review.md','templates/job-match-review.md')]
-          for name in expected:
-              if name.startswith('references/') and not (root/name).is_file():
-                  raise SystemExit(f'Missing bundle reference: {name}')
-          # Templates are source-repo conveniences, not bundled; report templates live in references/report-template.md.
+          refs=('specialisation-rubrics.md','seniority-rubrics.md','evaluation-framework.md','scoring-framework.md','review-workflow.md','technical-inspection.md','security-and-privacy.md','research-foundation.md','job-match-and-market.md','improvement-protocol.md','report-template.md','benchmark-library.md')
+          templates=('quick-review.md','comprehensive-review.md','deep-technical-review.md','job-match-review.md')
+          for name in refs:
+              if not (root/'references'/name).is_file():
+                  raise SystemExit(f'Missing bundle reference: references/{name}')
+          for name in templates:
+              if not (root/'templates'/name).is_file():
+                  raise SystemExit(f'Missing report template: templates/{name}')
           for name in ('docs','tests','evals','scripts','.github'):
               if (root/name).exists():
                   raise SystemExit(f'Non-installable content leaked into bundle: {name}')
