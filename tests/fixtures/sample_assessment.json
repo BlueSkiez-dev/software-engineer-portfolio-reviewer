@@ -1,0 +1,10 @@
+{
+  "role": "frontend",
+  "seniority": "junior",
+  "scores": {
+    "positioning": {"score": 4, "evidence": "README.md:1-20", "rationale": "Clear role and project summary"},
+    "information_architecture": {"score": 3, "evidence": "https://example.dev:homepage", "rationale": "Primary project links are easy to find"},
+    "technical_depth": {"score": 4, "evidence": "src/features/: inspected", "rationale": "Feature boundaries are clear"},
+    "code_quality": {"status": "not_assessed", "reason": "Source access not provided"}
+  }
+}
