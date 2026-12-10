@@ -49,18 +49,9 @@ The reviewer begins with whatever the user provides. A complete intake is not re
 
 ## How the assessment stays fair
 
-The skill distinguishes:
+The skill distinguishes observed evidence, candidate-reported claims, externally verified facts, engineering judgement, Not Assessed, and Not Applicable. Missing evidence is not automatically a zero. A polished portfolio cannot compensate for weak technical proof, and a visually simple website cannot erase strong engineering work.
 
-- **Observed evidence:** directly inspected portfolio, source, documentation, tool output or demo behaviour.
-- **Candidate-reported claims:** details supplied by the candidate but not independently verified.
-- **Externally verified facts:** checked against authoritative sources and cited.
-- **Engineering judgement:** the reviewer's reasoned interpretation of evidence.
-- **Not Assessed:** information unavailable or insufficient for a responsible conclusion.
-- **Not Applicable:** a criterion outside the role or project context, with explanation.
-
-Missing evidence is not automatically a zero. A polished portfolio cannot compensate for weak technical proof, and a visually simple website cannot erase strong engineering work. The skill discloses role- and seniority-specific weights, evidence coverage and confidence. It can withhold the overall score when coverage is too low, and it flags demonstrated failures in role-critical requirements separately from the average.
-
-The scoring framework is a transparent evaluation rubric, not an empirically calibrated hiring probability. A score cannot guarantee an interview or offer.
+The skill discloses role- and seniority-specific weights, evidence coverage and confidence. It withholds the overall score when coverage is too low and flags demonstrated failures in role-critical requirements separately from the average. The scoring framework is a transparent evaluation rubric, not an empirically calibrated hiring probability.
 
 ## Technical review and safety
 
@@ -70,13 +61,11 @@ It is read-only by default. It protects secrets, minimises personal data, treats
 
 ## Improve your portfolio
 
-The skill supports three progressive paths:
-
 1. **Assess:** identify problems, evidence, impact and recommended direction.
 2. **Guide:** provide practical steps, examples, templates and acceptance criteria.
 3. **Improve:** rewrite portfolio content or, after explicit permission, implement scoped code changes and validate them where safely supported.
 
-See the [Engineering Case Study Guide](docs/ENGINEERING-CASE-STUDY-GUIDE.md) for a practical framework for communicating technical work.
+See the [Engineering Case Study Guide](docs/ENGINEERING-CASE-STUDY-GUIDE.md).
 
 ## Example request
 
@@ -91,7 +80,7 @@ software-engineer-portfolio-reviewer/
 ├── SKILL.md
 ├── agents/openai.yaml
 ├── references/       # Rubrics, evidence standards, privacy, research, technical inspection
-├── templates/        # Quick, comprehensive, deep, job match, case-study and roadmap templates
+├── templates/        # Review and case-study templates
 ├── docs/             # Installation, first review, prompts, FAQ, privacy, samples and guides
 ├── evals/            # Behavioural scenarios and quality rubric
 ├── scripts/          # Deterministic scoring and package validation
@@ -101,20 +90,18 @@ software-engineer-portfolio-reviewer/
 
 ## Quality and contribution
 
-Run the deterministic checks:
-
 ```bash
 python scripts/validate_package.py
 python -m unittest discover -s tests -v
 python scripts/score_report.py tests/fixtures/sample_assessment.json
 ```
 
-The [evaluation suite](evals/README.md) distinguishes deterministic software tests from behavioural review evaluations. Read [CONTRIBUTING.md](CONTRIBUTING.md) and [the maintainer guide](docs/MAINTAINERS.md) before proposing rubric or release changes.
+See the [evaluation suite](evals/README.md), [contribution guide](CONTRIBUTING.md) and [maintainer guide](docs/MAINTAINERS.md).
 
 ## Limitations
 
-The review is only as comprehensive as the evidence and tools available to the host. Private repository access requires explicit authorisation. Live website and demo inspection require browser access. Practical code verification requires safe isolation and permission. Reports are assessments of submitted evidence, not guarantees of hiring outcomes.
+Review depth depends on evidence and host capabilities. Private repository access requires explicit authorisation. Live website inspection requires browser access. Practical code verification requires safe isolation and permission. Reports do not guarantee hiring outcomes.
 
 ## Version and licence
 
-Current source version: **1.0.0** (expanded documentation and evaluation suite in progress). Versioned install ZIPs are published through [GitHub Releases](https://github.com/BlueSkiez-dev/software-engineer-portfolio-reviewer/releases). The project is licensed under [Apache-2.0](LICENSE).
+Current repository version: **1.1.0**. See [release notes](docs/RELEASE-NOTES-v1.1.0.md) and [GitHub Releases](https://github.com/BlueSkiez-dev/software-engineer-portfolio-reviewer/releases). The project is licensed under [Apache-2.0](LICENSE).
